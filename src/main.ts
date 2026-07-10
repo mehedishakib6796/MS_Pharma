@@ -12,9 +12,9 @@ async function bootstrap() {
   }));
 
   // CORS এনাবল করা (আপনার আগের কোড অনুযায়ী)
-  app.enableCors({
-    origin: 'http://localhost:3000', 
-    methods: 'GET,POST,PUT,DELETE,PATCH', // PATCH ও যোগ করে দেওয়া ভালো
+ app.enableCors({
+    origin: '*', // আপাতত সব ডোমেইন এলাউ করুন, পরে এখানে নির্দিষ্ট করে আপনার ভেরসেল লিঙ্ক দিতে পারেন
+    methods: 'GET,POST,PUT,DELETE,PATCH',
     credentials: true,
   });
 
