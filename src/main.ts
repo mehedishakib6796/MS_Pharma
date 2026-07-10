@@ -13,7 +13,7 @@ async function bootstrap() {
 
   // CORS এনাবল করা (আপনার আগের কোড অনুযায়ী)
  app.enableCors({
-    origin: '*', // আপাতত সব ডোমেইন এলাউ করুন, পরে এখানে নির্দিষ্ট করে আপনার ভেরসেল লিঙ্ক দিতে পারেন
+    origin: 'https://ms-pharma-frontend.vercel.app', // আপাতত সব ডোমেইন এলাউ করুন, পরে এখানে নির্দিষ্ট করে আপনার ভেরসেল লিঙ্ক দিতে পারেন
     methods: 'GET,POST,PUT,DELETE,PATCH',
     credentials: true,
   });
