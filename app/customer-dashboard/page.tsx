@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 export default function CustomerDashboard() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
-  const [customerName, setCustomerName] = useState('Valued Customer'); // ডিফল্ট নাম
+  const [customerName, setCustomerName] = useState('Loading...');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [prescription, setPrescription] = useState<File | null>(null);
@@ -15,17 +15,13 @@ export default function CustomerDashboard() {
   useEffect(() => {
     const token = localStorage.getItem('token');
     const role = localStorage.getItem('role');
-    const storedName = localStorage.getItem('userName'); // সাইনআপের সময় সেভ করা নাম
+    const storedName = localStorage.getItem('name');
     const storedPhone = localStorage.getItem('userPhone');
 
     if (!token || role !== 'customer') {
-      alert('Access Denied! Redirecting to login.');
       router.push('/login');
     } else {
-      // যদি লোকাল স্টোরেজে নাম থাকে তবে সেটি সেট হবে
-      if (storedName) {
-        setCustomerName(storedName);
-      }
+      setCustomerName(storedName || 'Valued Customer');
       if (storedPhone) setPhone(storedPhone);
       setLoading(false);
     }
@@ -35,18 +31,33 @@ export default function CustomerDashboard() {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
       setPrescription(file);
-      setPreviewUrl(URL.createObjectURL(file)); 
+      setPreviewUrl(URL.createObjectURL(file));
     }
   };
 
   const handleUploadPrescription = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!prescription) return alert('Please select a prescription image first!');
-    if (!phone) return alert('Please provide a valid phone number!');
-    if (!address) return alert('Please provide your delivery address!');
 
-    alert(`Success! Prescription "${prescription.name}" uploaded successfully for ${customerName}.\nPharmacy team will review and prepare your medicine soon!`);
-    
+    // নতুন অর্ডার অবজেক্ট তৈরি
+    const newOrder = {
+      customerName,
+      phone,
+      address,
+      note,
+      status: 'pending',
+      id: Date.now()
+    };
+
+    // localStorage-এ ডেটা সেভ করা
+    const existingOrders = JSON.parse(localStorage.getItem('pendingOrders') || '[]');
+    localStorage.setItem('pendingOrders', JSON.stringify([...existingOrders, newOrder]));
+
+    // রিয়েল-টাইম আপডেটের জন্য ইভেন্ট ট্রিগার
+    window.dispatchEvent(new Event('storage'));
+
+    alert(`Success! Prescription uploaded successfully for ${customerName}.`);
+
     setPrescription(null);
     setPreviewUrl(null);
     setAddress('');
@@ -80,7 +91,6 @@ export default function CustomerDashboard() {
           </p>
           <div className="p-5 bg-[#154d44] rounded-2xl border border-green-800/40">
             <span className="text-gray-300 block text-xs mb-1">Welcome,</span>
-            {/* এখানে ডাইনামিক নাম শো করবে */}
             <strong className="text-[#E67E22] text-lg truncate block">{customerName}</strong>
           </div>
         </div>
@@ -89,8 +99,8 @@ export default function CustomerDashboard() {
         </button>
       </aside>
 
-      {/* Main Panel */}
-      <main className="flex-grow p-8 md:p-12 overflow-y-auto max-h-screen flex justify-end">
+      {/* Main Panel - Update here: items-center এবং justify-center যোগ করা হয়েছে */}
+      <main className="flex-grow p-8 md:p-12 overflow-y-auto max-h-screen flex items-center justify-center">
         <div className="max-w-4xl w-full bg-white p-10 rounded-3xl shadow-sm border border-gray-100 space-y-8">
           <div>
             <h2 className="text-4xl font-black text-[#1A5F54]">Upload Prescription</h2>
@@ -98,7 +108,6 @@ export default function CustomerDashboard() {
           </div>
 
           <form onSubmit={handleUploadPrescription} className="space-y-6">
-            {/* ফর্মের ইনপুটগুলো আগের মতোই আছে */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-xs font-bold uppercase text-gray-400 mb-1">Customer Name</label>

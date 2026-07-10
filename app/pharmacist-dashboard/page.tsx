@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 // 👇 ১. আলাদা ফাইলে রাখা সেলস রিপোর্ট কম্পোনেন্টটি এখানে ইম্পোর্ট করা হলো
 import SalesReport from './sales-report'; 
+import OrderHistory from './OrderHistory';
 
 interface Medicine {
   id: number;
@@ -162,23 +163,34 @@ export default function PharmacistDashboard() {
     }
   }, []);
 
-  useEffect(() => {
+
+
+ useEffect(() => {
     const token = localStorage.getItem('token');
     const role = localStorage.getItem('role');
     const storedName = localStorage.getItem('name');
 
     if (!token || role !== 'pharmacist') {
-      alert("Access Denied! Only Pharmacists can access this dashboard.");
+      alert("Access Denied!");
       router.push('/login');
     } else {
-      if (storedName) {
-        setUserName(storedName); 
-      }
+      if (storedName) setUserName(storedName);
       setLoading(false);
+      
+      // প্রাথমিক লোড
       fetchMedicines();
       fetchOrders();
+
+      // ৩ সেকেন্ড পরপর অটো-আপডেট (Polling)
+      const interval = setInterval(() => {
+        fetchOrders();
+      }, 3000); 
+
+      return () => clearInterval(interval);
     }
   }, [router, fetchMedicines, fetchOrders]);
+
+
 
   // ইনভেন্টরি টেবিলে মেডিসিনের ওপর ক্লিক করলে ট্রিগার হবে
   const handleRowClick = (medicine: Medicine) => {
@@ -458,66 +470,69 @@ export default function PharmacistDashboard() {
     <div className="min-h-screen bg-[#F5F8F7] font-sans flex flex-col md:flex-row">
       
       {/* Sidebar Navigation */}
-      <aside className="w-full md:w-64 bg-[#1A5F54] text-white p-6 flex flex-col justify-between shadow-xl">
-        <div>
-          <div className="flex items-center gap-2 font-extrabold text-2xl mb-2 italic">
-            <span className="bg-[#E67E22] p-2 rounded-full text-base">Rx</span>
-            MS PHARMA
-          </div>
+<aside className="w-full md:w-64 bg-[#1A5F54] text-white p-6 flex flex-col h-screen sticky top-0 shadow-xl">
+  {/* Header & User Info */}
+  <div className="flex-shrink-0">
+    <div className="flex items-center gap-2 font-extrabold text-2xl mb-6 italic">
+      <span className="bg-[#E67E22] p-2 rounded-full text-base">Rx</span>
+      MS PHARMA
+    </div>
+    <div className="mb-6 pl-10">
+      <p className="font-bold text-base text-white tracking-wide truncate">{userName}</p>
+      <p className="text-xs text-emerald-300 font-bold uppercase tracking-wider mt-0.5">Pharmacist</p>
+    </div>
+  </div>
 
-          <div className="mb-6 pl-10">
-            <p className="font-bold text-base text-white tracking-wide truncate">
-              {userName}
-            </p>
-            <p className="text-xs text-emerald-300 font-bold uppercase tracking-wider mt-0.5">
-              Pharmacist
-            </p>
-          </div>
+  {/* Navigation Links - flex-grow দিয়ে মাঝখানের জায়গা দখল করবে */}
+  <nav className="flex-grow space-y-2 overflow-y-auto">
+    <button 
+      type="button"
+      onClick={() => setActiveTab('billing')}
+      className={`w-full text-left py-3 px-4 rounded-xl font-bold transition-all ${activeTab === 'billing' ? 'bg-[#154d44] shadow-md border-l-4 border-[#E67E22]' : 'hover:bg-[#154d44]/50'}`}
+    >
+      🧾 Counter Billing
+    </button>
+    <button 
+      type="button"
+      onClick={() => setActiveTab('overview')}
+      className={`w-full text-left py-3 px-4 rounded-xl font-bold transition-all ${activeTab === 'overview' ? 'bg-[#154d44] shadow-md border-l-4 border-[#E67E22]' : 'hover:bg-[#154d44]/50'}`}
+    >
+      📊 Overview 
+    </button>
+    <button 
+      type="button"
+      onClick={() => setActiveTab('inventory')}
+      className={`w-full text-left py-3 px-4 rounded-xl font-bold transition-all ${activeTab === 'inventory' ? 'bg-[#154d44] shadow-md border-l-4 border-[#E67E22]' : 'hover:bg-[#154d44]/50'}`}
+    >
+      💊 Medicine Inventory
+    </button>
+    <button 
+      type="button"
+      onClick={() => setActiveTab('sales_report')}
+      className={`w-full text-left py-3 px-4 rounded-xl font-bold transition-all ${activeTab === 'sales_report' ? 'bg-[#154d44] shadow-md border-l-4 border-[#E67E22]' : 'hover:bg-[#154d44]/50'}`}
+    >
+      📋 Sales Report
+    </button>
+    <button 
+      type="button"
+      onClick={() => setActiveTab('order_history')}
+      className={`w-full text-left py-3 px-4 rounded-xl font-bold transition-all ${activeTab === 'order_history' ? 'bg-[#154d44] shadow-md border-l-4 border-[#E67E22]' : 'hover:bg-[#154d44]/50'}`}
+    >
+      📦 Order History
+    </button>
+  </nav>
 
-
-          
-          <nav className="space-y-2">
-            <button 
-              type="button"
-              onClick={() => setActiveTab('billing')}
-              className={`w-full text-left py-3 px-4 rounded-xl font-bold transition-all ${activeTab === 'billing' ? 'bg-[#154d44] shadow-md border-l-4 border-[#E67E22]' : 'hover:bg-[#154d44]/50'}`}
-            >
-             🧾 Counter Billing
-            </button>
-            <button 
-              type="button"
-              onClick={() => setActiveTab('overview')}
-              className={`w-full text-left py-3 px-4 rounded-xl font-bold transition-all ${activeTab === 'overview' ? 'bg-[#154d44] shadow-md border-l-4 border-[#E67E22]' : 'hover:bg-[#154d44]/50'}`}
-            >
-             📊 Overview 
-            </button>
-            <button 
-              type="button"
-              onClick={() => setActiveTab('inventory')}
-              className={`w-full text-left py-3 px-4 rounded-xl font-bold transition-all ${activeTab === 'inventory' ? 'bg-[#154d44] shadow-md border-l-4 border-[#E67E22]' : 'hover:bg-[#154d44]/50'}`}
-            >
-            💊 Medicine Inventory
-            </button>
-            
-            <button 
-              type="button"
-              onClick={() => setActiveTab('sales_report')}
-              className={`w-full text-left py-3 px-4 rounded-xl font-bold transition-all ${activeTab === 'sales_report' ? 'bg-[#154d44] shadow-md border-l-4 border-[#E67E22]' : 'hover:bg-[#154d44]/50'}`}
-            >
-            📋 Sales Report
-            </button>
-          </nav>
-        </div>
-
-        <button 
-          type="button"
-          onClick={handleLogout}
-          className="w-full bg-[#D35400] hover:bg-[#b84900] text-white py-3 rounded-xl font-bold mt-8 transition-all shadow-lg"
-        >
-          Logout
-        </button>
-      </aside>
-
+  {/* Footer Logout - flex-shrink-0 দিয়ে নিচে আটকে রাখা হয়েছে */}
+  <div className="flex-shrink-0 pt-4">
+    <button 
+      type="button"
+      onClick={handleLogout}
+      className="w-full bg-[#D35400] hover:bg-[#b84900] text-white py-3 rounded-xl font-bold transition-all shadow-lg"
+    >
+      Logout
+    </button>
+  </div>
+</aside>
 
 
       {/* Main Content Area */}
@@ -778,6 +793,10 @@ export default function PharmacistDashboard() {
           <SalesReport monthlySalesReport={monthlySalesReport} />
         )}
 
+{activeTab === 'order_history' && (
+          <OrderHistory />
+        )}
+
       </main>
 
       {/* ---------------- ACTION CHOICE MODAL ---------------- */}
@@ -814,6 +833,8 @@ export default function PharmacistDashboard() {
           </div>
         </div>
       )}
+
+
 
       {/* ---------------- EDIT MEDICINE MODAL ---------------- */}
       {showEditModal && selectedMedicine && (

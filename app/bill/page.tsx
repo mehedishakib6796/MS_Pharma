@@ -22,29 +22,63 @@ interface BillData {
 export default function BillingPage() {
   const [billData, setBillData] = useState<BillData | null>(null);
   const [pharmacistName, setPharmacistName] = useState<string>('Duty Pharmacist');
+  const [formattedDate, setFormattedDate] = useState<string>('');
+  const [isMounted, setIsMounted] = useState(false); // Hydration Error এড়ানোর জন্য
 
   useEffect(() => {
-    // ১. ড্যাশবোর্ড থেকে সেভ করা কারেন্ট বিলের ডাটা রিড করা
+    setIsMounted(true); // ব্রাউজারে মাউন্ট হয়েছে
     const storedBill = localStorage.getItem('current_bill');
     if (storedBill) {
       try {
-        setBillData(JSON.parse(storedBill));
+        const parsedData = JSON.parse(storedBill);
+        setBillData(parsedData);
+
+        const dateObj = new Date(parsedData.date);
+        if (!isNaN(dateObj.getTime())) {
+          setFormattedDate(dateObj.toLocaleString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+          }));
+        } else {
+          setFormattedDate(new Date().toLocaleString('en-US'));
+        }
       } catch (error) {
         console.error("Error parsing bill data:", error);
       }
     }
 
-    // ২. লগইন করার সময় সেভ হওয়া ফার্মাসিস্টের নাম রিড করা (যা সাইনআপের সময় দেওয়া হয়েছিল)
     const storedName = localStorage.getItem('name'); 
     if (storedName) {
       setPharmacistName(storedName);
     }
   }, []);
 
+  const handlePrint = () => {
+    if (billData) {
+      const existingOrders = JSON.parse(localStorage.getItem('all_orders') || '[]');
+      const newOrder = {
+        ...billData,
+        date: new Date().toISOString(),
+        customerAddress: billData.customerAddress || 'N/A'
+      };
+      
+      localStorage.setItem('all_orders', JSON.stringify([...existingOrders, newOrder]));
+      window.dispatchEvent(new Event('ordersUpdated'));
+      window.print();
+    }
+  };
+
+  // Hydration Error এড়ানোর জন্য মাউন্ট না হওয়া পর্যন্ত কিছু রেন্ডার করবে না
+  if (!isMounted) return null;
+
   if (!billData) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p className="text-emerald-600 font-bold text-lg animate-pulse">Loading Live Invoice Data...</p>
+        <p className="text-emerald-600 font-bold text-lg animate-pulse">Loading Invoice Data...</p>
       </div>
     );
   }
@@ -52,43 +86,36 @@ export default function BillingPage() {
   return (
     <div className="bg-gray-50 min-h-screen py-10 px-4 sm:px-6 lg:px-8 print:bg-white print:py-0 print:px-0" suppressHydrationWarning>
       
-      {/* Print Action Bar */}
       <div className="max-w-3xl mx-auto mb-4 flex justify-end print:hidden">
         <button 
           type="button"
-          onClick={() => window.print()}
+          onClick={handlePrint}
           className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded-xl shadow-md transition-all flex items-center gap-2"
         >
           🖨️ Print Invoice
         </button>
       </div>
 
-      <div className="max-w-3xl mx-auto bg-white p-8 rounded-3xl shadow-sm border border-gray-200 print:border-0 print:shadow-none">
-        
-        {/* Invoice Header */}
+      <div className="max-w-3xl mx-auto bg-white p-8 rounded-3xl shadow-sm border border-gray-200 print:border-0 print:shadow-none" suppressHydrationWarning>
         <div className="flex justify-between items-start border-b border-gray-200 pb-6">
           <div>
             <h1 className="text-3xl font-black text-emerald-600 tracking-tight">MS Pharma</h1>
             <p className="text-sm text-gray-500 mt-1">Sreepur, Gazipur, Bangladesh</p>
-            <p className="text-sm text-gray-500">Email: contact@mspharma.com</p>
           </div>
           <div className="text-right">
             <h2 className="text-2xl font-black text-gray-800 tracking-wide">INVOICE</h2>
             <p className="text-sm text-gray-600 mt-1">Invoice No: <span className="font-bold text-gray-900">{billData.invoiceNo}</span></p>
-            <p className="text-sm text-gray-600">Issued: {billData.date}</p>
+            <p className="text-sm text-gray-600 font-semibold" suppressHydrationWarning>Issued: {formattedDate}</p>
           </div>
         </div>
 
-        {/* Info Section */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 my-6 text-sm">
-          {/* Customer Info (BILLED TO) */}
           <div className="bg-gray-50 p-5 rounded-2xl border border-gray-100">
             <h3 className="font-bold text-gray-400 uppercase tracking-wider text-xs mb-2">BILLED TO:</h3>
             <p className="font-bold text-gray-900 text-lg">{billData.customerName}</p>
             <p className="text-gray-600 mt-1">Address/Phone: {billData.customerAddress}</p>
           </div>
 
-          {/* Pharmacist Info */}
           <div className="bg-gray-50 p-5 rounded-2xl border border-gray-100 sm:text-right">
             <h3 className="font-bold text-gray-400 uppercase tracking-wider text-xs mb-2">SERVED BY:</h3>
             <p className="font-bold text-gray-900 text-lg">{pharmacistName}</p>
@@ -96,7 +123,6 @@ export default function BillingPage() {
           </div>
         </div>
 
-        {/* Items Table */}
         <div className="mt-8 overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -123,7 +149,6 @@ export default function BillingPage() {
           </table>
         </div>
 
-        {/* Summary Calculation */}
         <div className="mt-8 flex justify-end">
           <div className="w-full sm:w-72 text-sm text-gray-600 space-y-3 bg-gray-50 p-5 rounded-2xl border border-gray-100">
             <div className="flex justify-between">
@@ -141,12 +166,10 @@ export default function BillingPage() {
           </div>
         </div>
 
-        {/* Footer Note */}
         <div className="mt-12 border-t border-dashed border-gray-200 pt-6 text-center text-xs text-gray-400">
           <p className="font-bold text-gray-500 mb-1 text-sm">Thank You For Your Custom!</p>
           <p>Please review your prescriptions. Sold medicines cannot be returned or exchanged under standard drug policies.</p>
         </div>
-
       </div>
     </div>
   );
