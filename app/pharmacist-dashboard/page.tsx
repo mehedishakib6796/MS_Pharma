@@ -71,12 +71,12 @@ export default function PharmacistDashboard() {
   const fetchMedicines = useCallback(async () => {
     try {
       const token = localStorage.getItem('token');
-      let response = await fetch('http://localhost:5000/medicines', {
+      let response = await fetch('https://ms-pharma-backend.onrender.com/medicines', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
       if (!response.ok) {
-        response = await fetch('http://localhost:5000/api/medicines', {
+        response = await fetch('https://ms-pharma-backend.onrender.com/medicines', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
       }
@@ -93,12 +93,12 @@ export default function PharmacistDashboard() {
   const fetchOrders = useCallback(async () => {
     try {
       const token = localStorage.getItem('token');
-      let response = await fetch('http://localhost:5000/orders', {
+      let response = await fetch('https://ms-pharma-backend.onrender.com', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
 
       if (!response.ok) {
-        response = await fetch('http://localhost:5000/api/orders', {
+        response = await fetch('https://ms-pharma-backend.onrender.com', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
       }
@@ -207,13 +207,13 @@ export default function PharmacistDashboard() {
 
     try {
       const token = localStorage.getItem('token');
-      let response = await fetch(`http://localhost:5000/medicines/${id}`, {
+      let response = await fetch(`https://ms-pharma-backend.onrender.com/medicines/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
 
       if (response.status === 404 || response.status === 405) {
-        response = await fetch(`http://localhost:5000/api/medicines/${id}`, {
+        response = await fetch(`https://ms-pharma-backend.onrender.com/medicines/${id}`, {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -254,7 +254,7 @@ export default function PharmacistDashboard() {
 
     try {
       const token = localStorage.getItem('token');
-      let response = await fetch(`http://localhost:5000/medicines/${selectedMedicine.id}`, {
+      let response = await fetch(`https://ms-pharma-backend.onrender.com/medicines/${selectedMedicine.id}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -264,7 +264,7 @@ export default function PharmacistDashboard() {
       });
 
       if (response.status === 404 || response.status === 405) {
-        response = await fetch(`http://localhost:5000/api/medicines/${selectedMedicine.id}`, {
+        response = await fetch(`https://ms-pharma-backend.onrender.com/api/medicines/${selectedMedicine.id}`, {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
@@ -365,7 +365,7 @@ export default function PharmacistDashboard() {
       };
 
       const token = localStorage.getItem('token');
-      let response = await fetch('http://localhost:5000/orders', {
+      let response = await fetch('https://ms-pharma-backend.onrender.com/orders', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -375,7 +375,7 @@ export default function PharmacistDashboard() {
       });
 
       if (!response.ok) {
-        response = await fetch('http://localhost:5000/api/orders', {
+        response = await fetch('https://ms-pharma-backend.onrender.com/api/orders', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -419,7 +419,7 @@ export default function PharmacistDashboard() {
 
     try {
       const token = localStorage.getItem('token');
-      let response = await fetch('http://localhost:5000/medicines', { 
+      let response = await fetch('https://ms-pharma-backend.onrender.com/medicines', { 
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -429,7 +429,7 @@ export default function PharmacistDashboard() {
       });
 
       if (response.status === 404 || response.status === 405) {
-        response = await fetch('http://localhost:5000/api/medicines', { 
+        response = await fetch('https://ms-pharma-backend.onrender.com/medicines', { 
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
