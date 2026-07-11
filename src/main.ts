@@ -13,8 +13,8 @@ async function bootstrap() {
 
   // CORS এনাবল করা (আপনার আগের কোড অনুযায়ী)
   app.enableCors({
-    origin: 'http://localhost:3000', 
-    methods: 'GET,POST,PUT,DELETE,PATCH', // PATCH ও যোগ করে দেওয়া ভালো
+    origin: 'https://your-new-vercel-app.vercel.app', // এখানে আপনার Vercel লিঙ্কটি দিন
+    methods: 'GET,POST,PUT,DELETE,PATCH',
     credentials: true,
   });
 
