@@ -11,7 +11,7 @@ async function bootstrap() {
   }));
 
   app.enableCors({
-    origin: 'https://ms-pharma-frontend.vercel.app', 
+    origin: '*', 
     methods: 'GET,POST,PUT,DELETE,PATCH',
     credentials: true,
   });
