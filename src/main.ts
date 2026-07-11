@@ -12,8 +12,13 @@ async function bootstrap() {
   }));
 
   // CORS এনাবল করা (আপনার আগের কোড অনুযায়ী)
+<<<<<<< HEAD
   app.enableCors({
     origin: 'https://your-new-vercel-app.vercel.app', // এখানে আপনার Vercel লিঙ্কটি দিন
+=======
+ app.enableCors({
+    origin: 'https://ms-pharma-frontend.vercel.app', // আপাতত সব ডোমেইন এলাউ করুন, পরে এখানে নির্দিষ্ট করে আপনার ভেরসেল লিঙ্ক দিতে পারেন
+>>>>>>> 313f6d38ffcec39047b9b26f2d0edb72c679fa31
     methods: 'GET,POST,PUT,DELETE,PATCH',
     credentials: true,
   });
